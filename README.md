@@ -1,6 +1,11 @@
 # Incognidoc
 
 [![Tests](https://github.com/igokmen0317/incognidoc/actions/workflows/tests.yml/badge.svg)](https://github.com/igokmen0317/incognidoc/actions/workflows/tests.yml)
+[![Licence Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-17594a)](LICENSE)
+![Python 3.11 ou plus](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)
+![macOS, Windows et Linux](https://img.shields.io/badge/macOS_%7C_Windows_%7C_Linux-5b6662)
+![Traitement 100 % local](https://img.shields.io/badge/traitement-100_%25_local-17594a)
+[![Modèle OpenAI Privacy Filter](https://img.shields.io/badge/mod%C3%A8le-OpenAI_Privacy_Filter-ffd84d)](https://huggingface.co/openai/privacy-filter)
 
 Retire les données personnelles d'un PDF ou d'un fichier .txt avant de le partager.
 Tout se passe sur ton ordinateur : le document n'est envoyé nulle part.
