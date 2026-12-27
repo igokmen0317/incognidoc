@@ -1,6 +1,6 @@
-# Masquer un document
+# Incognidoc
 
-[![Tests](https://github.com/igokmen0317/masquer-documents/actions/workflows/tests.yml/badge.svg)](https://github.com/igokmen0317/masquer-documents/actions/workflows/tests.yml)
+[![Tests](https://github.com/igokmen0317/incognidoc/actions/workflows/tests.yml/badge.svg)](https://github.com/igokmen0317/incognidoc/actions/workflows/tests.yml)
 
 Retire les données personnelles d'un PDF ou d'un fichier .txt avant de le partager.
 Tout se passe sur ton ordinateur : le document n'est envoyé nulle part.
@@ -35,29 +35,29 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 **2. Installe l'outil**, dans un nouveau terminal (il faut aussi [git](https://git-scm.com/downloads)) :
 
 ```bash
-uv tool install --python 3.12 git+https://github.com/igokmen0317/masquer-documents
+uv tool install --python 3.12 git+https://github.com/igokmen0317/incognidoc
 ```
 
 **3. Lance-le** :
 
 ```bash
-masquer
+incognidoc
 ```
 
 Le navigateur s'ouvre. La première fois, le modèle (2,8 Go) est téléchargé depuis Hugging Face ; ensuite, l'outil marche sans connexion. `Ctrl+C` dans le terminal pour arrêter.
 
-Mettre à jour : `uv tool upgrade masquer-documents`. Désinstaller : `uv tool uninstall masquer-documents`.
+Mettre à jour : `uv tool upgrade incognidoc`. Désinstaller : `uv tool uninstall incognidoc`.
 Le modèle reste dans le cache de Hugging Face (`~/.cache/huggingface/hub/models--openai--privacy-filter`), à supprimer à part.
 
 ## Sans interface
 
 ```bash
-masquer document.pdf "nom du projet" "autre mot"
+incognidoc document.pdf "nom du projet" "autre mot"
 ```
 
 Pour laisser visible un texte détecté à tort : `--garder "Lyon"` (répétable).
 
-Le résultat est créé à côté de l'original : `document_masque.pdf`. Toutes les options : `masquer --help`.
+Le résultat est créé à côté de l'original : `document_masque.pdf`. Toutes les options : `incognidoc --help`.
 
 ## Limites à connaître
 
@@ -76,13 +76,13 @@ L'interface n'est accessible que depuis ta machine (`127.0.0.1`) et refuse les r
 ## Développer
 
 ```bash
-git clone https://github.com/igokmen0317/masquer-documents
-cd masquer-documents
+git clone https://github.com/igokmen0317/incognidoc
+cd incognidoc
 uv run --extra dev pytest
-uv run masquer
+uv run incognidoc
 ```
 
-Les tests utilisent un faux modèle et ne téléchargent pas les 2,8 Go. Un bug ou une idée : ouvre une [issue](https://github.com/igokmen0317/masquer-documents/issues), sans y joindre de document confidentiel.
+Les tests utilisent un faux modèle et ne téléchargent pas les 2,8 Go. Un bug ou une idée : ouvre une [issue](https://github.com/igokmen0317/incognidoc/issues), sans y joindre de document confidentiel.
 
 ## Licence et crédits
 

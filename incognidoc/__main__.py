@@ -1,4 +1,4 @@
-"""Commande `masquer` : l'interface sans argument, le terminal avec un fichier."""
+"""Commande `incognidoc` : l'interface sans argument, le terminal avec un fichier."""
 import argparse
 import sys
 from pathlib import Path
@@ -8,7 +8,7 @@ def main():
     for flux in (sys.stdout, sys.stderr):
         flux.reconfigure(errors="replace")  # terminaux Windows sans Unicode
     p = argparse.ArgumentParser(
-        prog="masquer",
+        prog="incognidoc",
         description="Masque les données personnelles d'un PDF ou d'un .txt, sur ton ordinateur. "
                     "Sans fichier, ouvre l'interface avant / après dans le navigateur.")
     p.add_argument("fichier", nargs="?", help="PDF ou .txt à masquer directement dans le terminal")

@@ -244,7 +244,7 @@ def ouvrir_serveur(port, handler):
 
 
 def lancer(port=8765, navigateur=True):
-    with tempfile.TemporaryDirectory(prefix="masquer_") as dossier:
+    with tempfile.TemporaryDirectory(prefix="incognidoc_") as dossier:
         serveur = ouvrir_serveur(port, creer_handler(Modele(), Path(dossier)))
         adresse = f"http://127.0.0.1:{serveur.server_address[1]}"
         print(f"Interface : {adresse}  (Ctrl+C pour arrêter)", flush=True)

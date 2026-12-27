@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Masquer un document</title>
+<title>Incognidoc</title>
 <link rel="icon" href="data:,">
 <style>
 :root { color-scheme: light dark;
@@ -73,7 +73,7 @@ mark[data-cle] { cursor: pointer; }
 <body>
 <header>
   <div class="ligne">
-    <h1 id="titre">Masquer un document</h1>
+    <h1 id="titre">Incognidoc</h1>
     <button id="ouvrir" type="button" hidden>Ouvrir un autre fichier</button>
     <a id="telecharger" class="bouton principal" hidden>Télécharger la version masquée</a>
   </div>
@@ -146,7 +146,7 @@ function barre(valeur, max) {
   if (max) { $("barre").max = max; $("barre").value = valeur; }
 }
 const etat = async () => (await fetch("/etat")).json();
-const COUPE = "Le programme est arrêté. Relance la commande masquer dans le terminal.";
+const COUPE = "Le programme est arrêté. Relance la commande incognidoc dans le terminal.";
 
 // Suit le chargement du modèle ; renvoie true dès qu'il est prêt.
 async function attendreModele() {

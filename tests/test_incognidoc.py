@@ -7,8 +7,8 @@ import threading
 import pymupdf
 import pytest
 
-from masquer_documents import interface, masquer as module
-from masquer_documents.masquer import Erreur, lire_texte, masquer
+from incognidoc import interface, masquer as module
+from incognidoc.masquer import Erreur, lire_texte, masquer
 
 TEXTE = "Marie Lefevre, marie@example.com\nLe projet Orion avance.\n"
 
