@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masquer un document</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark;
+  --fond: light-dark(#eceeed, #191c1b); --carte: light-dark(#fff, #242827);
+  --texte: light-dark(#1b211f, #e8ebe9); --doux: light-dark(#5b6662, #9da8a4);
+  --trait: light-dark(#cfd5d2, #3b4240); --action: light-dark(#17594a, #7fd0b9);
+  --sur-action: light-dark(#fff, #10201b); --alerte: light-dark(#a33412, #ffa582);
+  --auto: light-dark(#ffe58a, #6b5608); --manuel: light-dark(#ffc59c, #803d10); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.5 system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 1; background: var(--carte); border-bottom: 1px solid var(--trait); padding: 14px 24px; }
+.ligne { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+h1 { font-size: 17px; margin: 0; margin-right: auto; overflow-wrap: anywhere; }
+button, .bouton { font: inherit; font-weight: 600; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--trait); background: transparent; color: inherit; cursor: pointer; text-decoration: none; }
+.principal { background: var(--action); border-color: var(--action); color: var(--sur-action); }
+:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+form { display: flex; gap: 8px; margin-top: 12px; }
+input[type=text] { font: inherit; flex: 1; max-width: 420px; min-width: 0; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--trait); background: var(--fond); color: inherit; }
+#mots { display: flex; flex-wrap: wrap; gap: 6px; }
+#mots:not(:empty) { margin-top: 10px; }
+.mot { background: var(--manuel); border-radius: 5px; padding: 2px 4px 2px 10px; display: flex; gap: 6px; align-items: center; }
+.mot.absent { background: transparent; border: 1px dashed var(--alerte); color: var(--alerte); }
+.mot small { opacity: .8; }
+.mot button { border: 0; padding: 0 7px; font-size: 17px; line-height: 1.4; }
+#message { margin: 10px 0 0; }
+#message:empty { display: none; }
+#resultat details { margin-bottom: 12px; }
+.erreur { color: var(--alerte); font-weight: 600; }
+main { padding: 20px 24px 48px; max-width: 1700px; margin: auto; }
+#accueil { max-width: 760px; margin: 5vh auto 0; }
+#accueil h2 { font-size: clamp(24px, 4vw, 34px); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+#accueil > p { color: var(--doux); font-size: 17px; margin: 10px 0 24px; max-width: 60ch; }
+#depot { border: 2px dashed var(--trait); border-radius: 10px; padding: 56px 20px; text-align: center; background: var(--carte); }
+#depot p { margin: 0 0 16px; }
+#depot .ligne { justify-content: center; }
+progress { width: 100%; max-width: 420px; accent-color: var(--action); display: block; margin-top: 8px; }
+.note { color: var(--doux); margin: 0 0 16px; }
+.legende { font-weight: 400; color: var(--doux); font-size: 13px; }
+.legende mark { padding: 1px 6px; border-radius: 4px; color: var(--texte); }
+.survol #depot { border-color: var(--action); }
+details { margin-bottom: 18px; }
+summary { cursor: pointer; }
+#trouves { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 4px 28px; overflow-wrap: anywhere; }
+#trouves li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--trait); padding: 4px 0; }
+#trouves div { flex: 1; min-width: 0; }
+#trouves button { padding: 2px 10px; font-size: 13px; }
+#trouves span { color: var(--doux); }
+.paire { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.titres { margin-bottom: 8px; }
+h2 { font-size: 15px; margin: 0; }
+.paire > * { min-width: 0; }
+img { width: 100%; display: block; background: #fff; border: 1px solid var(--trait); }
+pre { margin: 0; padding: 20px; background: var(--carte); border: 1px solid var(--trait); white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.7 ui-monospace, monospace; }
+mark { background: var(--auto); color: inherit; } mark.manuel { background: var(--manuel); }
+mark.garde { background: transparent; box-shadow: inset 0 0 0 1px var(--doux); }
+mark[data-cle] { cursor: pointer; }
+.page { position: relative; }
+.page mark { position: absolute; background: #ffd84d; mix-blend-mode: multiply; }
+.page mark.manuel { background: #ffb584; }
+.page mark.garde { background: transparent; box-shadow: 0 0 0 1px #5b6662; }
+.page mark[data-cle]:hover { outline: 2px solid #17594a; }
+.occupe #resultat { opacity: .5; }
+@media (max-width: 640px) { header, main { padding-inline: 12px; } .paire { gap: 8px; } pre { padding: 10px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="ligne">
+    <h1 id="titre">Masquer un document</h1>
+    <button id="ouvrir" type="button" hidden>Ouvrir un autre fichier</button>
+    <a id="telecharger" class="bouton principal" hidden>Télécharger la version masquée</a>
+  </div>
+  <form id="ajout">
+    <input id="mot" type="text" aria-label="Mot ou expression à supprimer" placeholder="Mot ou expression à supprimer" autocomplete="off">
+    <button>Ajouter</button>
+  </form>
+  <div id="mots"></div>
+  <p id="message" role="status"></p>
+  <progress id="barre" aria-label="Progression" hidden></progress>
+</header>
+<main>
+  <div id="accueil">
+    <h2>Retire les données personnelles avant de partager un document</h2>
+    <p>Noms, e-mails, téléphones, adresses, numéros de compte : ils sont repérés sur ton ordinateur, et ton fichier n'est envoyé nulle part.</p>
+    <div id="depot">
+      <p>Dépose un PDF ou un fichier .txt ici</p>
+      <div class="ligne">
+        <button id="choisir" type="button" class="principal">Choisir un fichier</button>
+        <button id="exemple" type="button">Essayer avec un exemple</button>
+      </div>
+    </div>
+  </div>
+  <input id="fichier" type="file" accept=".pdf,.txt" hidden>
+  <div id="resultat" hidden>
+    <details><summary id="resume"></summary><ul id="trouves"></ul></details>
+    <p class="note">Masqué à tort ? Clique sur le passage dans « Avant » pour le garder visible. Relis le résultat avant de le partager : le modèle peut oublier des données, et le texte contenu dans les images n'est pas analysé.</p>
+    <div class="paire titres">
+      <h2>Avant <span class="legende"><mark>détecté</mark> <mark class="manuel">tes mots</mark> <mark class="garde">gardé</mark></span></h2>
+      <h2>Après</h2>
+    </div>
+    <div id="vues"></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const NOMS = { private_person: "personne", private_email: "e-mail", private_phone: "téléphone",
+  private_address: "adresse", private_date: "date", private_url: "lien",
+  account_number: "numéro de compte", secret: "secret" };
+let mots = [], gardes = [], doc = null, version = 0, occupe = false, enAttente = "";
+
+function creer(balise, texte, classe) {
+  const e = document.createElement(balise);
+  if (texte != null) e.textContent = texte;
+  if (classe) e.className = classe;
+  return e;
+}
+function message(texte, erreur) {
+  $("message").textContent = texte;
+  $("message").className = erreur ? "erreur" : "";
+}
+function afficherMots() {
+  const nombres = new Map(doc ? doc.mots : []);
+  $("mots").replaceChildren(...mots.map(m => {
+    const n = nombres.get(m), puce = creer("span", null, n === 0 ? "mot absent" : "mot");
+    puce.append(creer("span", m));
+    if (n != null) puce.append(creer("small", n ? `${n} fois` : "introuvable"));
+    const x = creer("button", "×");
+    x.type = "button";
+    x.setAttribute("aria-label", `Retirer ${m}`);
+    x.onclick = () => changerMots(mots.filter(a => a !== m));
+    puce.append(x);
+    return puce;
+  }));
+}
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const go = octets => (octets / 1e9).toLocaleString("fr", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function barre(valeur, max) {
+  $("barre").hidden = !max;
+  if (max) { $("barre").max = max; $("barre").value = valeur; }
+}
+const etat = async () => (await fetch("/etat")).json();
+const COUPE = "Le programme est arrêté. Relance la commande masquer dans le terminal.";
+
+// Suit le chargement du modèle ; renvoie true dès qu'il est prêt.
+async function attendreModele() {
+  for (;;) {
+    let e;
+    try { e = await etat(); } catch { barre(); message(COUPE, true); return false; }
+    if (e.modele === "pret") { barre(); if (!occupe) message(""); return true; }
+    if (e.modele === "erreur") { barre(); message(e.erreur, true); return false; }
+    const suite = enAttente ? ` ${enAttente} sera analysé juste après.` : "";
+    if (e.modele === "telechargement") {
+      message(`Première utilisation : téléchargement du modèle, ${go(e.recu)} sur ${go(e.total)} Go.${suite}`);
+      barre(e.recu, e.total);
+    } else { message(`Préparation du modèle…${suite}`); barre(); }
+    await pause(500);
+  }
+}
+async function suivrePages(nom) {
+  while (occupe) {
+    await pause(400);
+    try {
+      const e = await etat();
+      if (occupe && e.pages > 1) { message(`Analyse de ${nom} : page ${e.page} sur ${e.pages}`); barre(e.page, e.pages); }
+    } catch { return; }
+  }
+}
+async function envoyer(url, corps, entetes, attente) {
+  occupe = true;
+  document.body.classList.add("occupe");
+  message(attente);
+  try {
+    const r = await fetch(url, { method: "POST", body: corps, headers: { "X-Masquer": "1", ...entetes } });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erreur);
+    message("");
+    return d;
+  } catch (e) {
+    message(e instanceof TypeError ? COUPE : e.message, true);
+    return null;
+  } finally {
+    occupe = false;
+    barre();
+    document.body.classList.remove("occupe");
+  }
+}
+const changerGarde = cle => changerMots(mots,
+  gardes.includes(cle) ? gardes.filter(g => g !== cle) : [...gardes, cle]);
+function surligne(texte, z) {
+  const m = creer("mark", texte, z.cle === null ? "manuel" : z.garde ? "garde" : "");
+  if (z.cle !== null) {
+    m.dataset.cle = z.cle;
+    m.title = z.garde ? "Masquer de nouveau" : "Garder visible";
+    m.onclick = () => changerGarde(z.cle);
+  }
+  return m;
+}
+async function changerMots(nouveaux, garder = gardes) {
+  if (occupe) return false;
+  if (doc) {
+    const d = await envoyer("/mots", JSON.stringify({ id: doc.id, mots: nouveaux, garder }), {}, "Mise à jour…");
+    if (!d) return false;
+    mots = nouveaux;
+    gardes = garder;
+    afficher(d);
+  } else {
+    mots = nouveaux;
+    afficherMots();
+  }
+  return true;
+}
+async function ouvrir(fichier) {
+  if (!fichier || occupe || enAttente) return;
+  if (!/\.(pdf|txt)$/i.test(fichier.name))
+    return message("Formats acceptés : .pdf et .txt (exporte ton Word ou Pages en PDF).", true);
+  enAttente = fichier.name;
+  const pret = await attendreModele();
+  enAttente = "";
+  if (!pret) return;
+  const envoi = envoyer("/ouvrir", fichier, { "X-Nom": encodeURIComponent(fichier.name),
+    "X-Mots": encodeURIComponent(JSON.stringify(mots)) }, `Analyse de ${fichier.name}…`);
+  suivrePages(fichier.name);
+  const d = await envoi;
+  if (d) { gardes = []; afficher(d); scrollTo(0, 0); }
+}
+function afficher(d) {
+  doc = d;
+  version++;
+  $("titre").textContent = d.nom;
+  $("accueil").hidden = true;
+  $("resultat").hidden = $("ouvrir").hidden = $("telecharger").hidden = false;
+  $("telecharger").href = `/telecharger?id=${d.id}`;
+  afficherMots();
+  const n = d.trouves.length, g = d.trouves.filter(t => t.garde).length;
+  $("resume").textContent = n === 0 ? "Aucune donnée personnelle détectée automatiquement"
+    : n === 1 ? "1 élément détecté automatiquement" : `${n} éléments détectés automatiquement`;
+  if (g) $("resume").textContent += `, dont ${g} gardé${g > 1 ? "s" : ""} visible${g > 1 ? "s" : ""}`;
+  const actif = document.activeElement?.dataset.liste;
+  $("trouves").replaceChildren(...d.trouves.map(t => {
+    const li = creer("li"), nom = creer("div", t.texte + " "), b = creer("button", t.garde ? "Masquer" : "Garder");
+    nom.append(creer("span", (NOMS[t.type] || t.type) + (t.nombre > 1 ? `, ${t.nombre} fois` : "")));
+    b.type = "button";
+    b.dataset.liste = t.cle;
+    b.setAttribute("aria-label", `${b.textContent} ${t.texte}`);
+    b.onclick = () => changerGarde(t.cle);
+    li.append(nom, b);
+    return li;
+  }));
+  if (actif != null) document.querySelector(`[data-liste="${CSS.escape(actif)}"]`)?.focus();
+  if (d.sans_texte?.length)
+    message(`Attention : aucun texte page ${d.sans_texte.join(", ")} (scan ?). Rien n'y est masqué.`, true);
+  if (d.ext === ".txt") {
+    const paire = creer("div", null, "paire"), avant = creer("pre");
+    avant.append(...d.segments.map(([t, z]) => z ? surligne(t, z) : document.createTextNode(t)));
+    paire.append(avant, creer("pre", d.apres));
+    $("vues").replaceChildren(paire);
+  } else {
+    $("vues").replaceChildren(...d.pages.map(({ taille: [l, h], zones }, i) => {
+      const paire = creer("div", null, "paire");
+      for (const cote of ["avant", "apres"]) {
+        const img = creer("img");
+        img.loading = "lazy";
+        img.style.aspectRatio = `${l} / ${h}`;
+        img.alt = `Page ${i + 1}, ${cote === "avant" ? "avant" : "après"}`;
+        img.src = `/image?id=${d.id}&cote=${cote}&page=${i}&v=${version}`;
+        const page = creer("div", null, "page");
+        page.append(img);
+        if (cote === "avant") page.append(...zones.map(z => {
+          const m = surligne("", z), [x, y, largeur, hauteur] = z.rect.map(v => `${v * 100}%`);
+          Object.assign(m.style, { left: x, top: y, width: largeur, height: hauteur });
+          return m;
+        }));
+        paire.append(page);
+      }
+      return paire;
+    }));
+  }
+}
+$("ajout").onsubmit = async e => {
+  e.preventDefault();
+  const m = $("mot").value.trim().replace(/\s+/g, " ");
+  if (!m) return;
+  if (mots.some(a => a.toLowerCase() === m.toLowerCase()) || await changerMots([...mots, m])) $("mot").value = "";
+  $("mot").focus();
+};
+$("exemple").onclick = async () => {
+  try { ouvrir(new File([await (await fetch("/exemple")).blob()], "exemple.pdf")); }
+  catch { message(COUPE, true); }
+};
+$("choisir").onclick = $("ouvrir").onclick = () => $("fichier").click();
+$("fichier").onchange = e => { ouvrir(e.target.files[0]); e.target.value = ""; };
+addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("survol"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("survol"); });
+addEventListener("drop", e => {
+  e.preventDefault();
+  document.body.classList.remove("survol");
+  ouvrir(e.dataTransfer.files[0]);
+});
+attendreModele();
+</script>
+</body>
+</html>

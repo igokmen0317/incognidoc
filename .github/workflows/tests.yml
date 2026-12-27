@@ -1,0 +1,21 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # Les tests utilisent un faux modèle : ni torch ni les 2,8 Go à télécharger.
+      - run: pip install pymupdf==1.26.4 "huggingface_hub>=2.8,<3" pytest && pip install --no-deps .
+      - run: python -m pytest -q
+      - run: masquer --help

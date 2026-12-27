@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "masquer-documents"
+version = "1.0.0"
+description = "Masque les données personnelles d'un PDF ou d'un .txt, en local, avec aperçu avant / après."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "igokmen0317" }]
+requires-python = ">=3.11"
+dependencies = [
+  "huggingface_hub>=2.8,<3",
+  "pymupdf==1.26.4",  # vérifier l'alignement du texte avant de changer de version
+  "torch>=2.9",
+  "transformers>=5.27,<6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+masquer = "masquer_documents.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/igokmen0317/masquer-documents"
+
+[tool.setuptools]
+packages = ["masquer_documents"]
+
+[tool.setuptools.package-data]
+masquer_documents = ["interface.html", "exemple.pdf"]
+
+# Le modèle tourne sur le processeur : inutile de télécharger les bibliothèques CUDA.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
