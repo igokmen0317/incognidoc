@@ -1,4 +1,4 @@
-"""Recrée masquer_documents/exemple.pdf (personnes et coordonnées fictives)."""
+"""Recrée incognidoc/exemple.pdf (personnes et coordonnées fictives)."""
 from pathlib import Path
 
 import pymupdf
@@ -20,4 +20,4 @@ doc = pymupdf.open()
 page = doc.new_page()
 page.insert_htmlbox(pymupdf.Rect(70, 70, 525, 780), HTML, css="* {font-family: sans-serif; font-size: 12px; line-height: 1.5}")
 doc.subset_fonts()
-doc.save(Path(__file__).parent.parent / "masquer_documents" / "exemple.pdf", garbage=4, deflate=True)
+doc.save(Path(__file__).parent.parent / "incognidoc" / "exemple.pdf", garbage=4, deflate=True)

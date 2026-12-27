@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "masquer-documents"
+name = "incognidoc"
 version = "1.0.0"
 description = "Masque les données personnelles d'un PDF ou d'un .txt, en local, avec aperçu avant / après."
 readme = "README.md"
@@ -22,16 +22,16 @@ dependencies = [
 dev = ["pytest"]
 
 [project.scripts]
-masquer = "masquer_documents.__main__:main"
+incognidoc = "incognidoc.__main__:main"
 
 [project.urls]
-Repository = "https://github.com/igokmen0317/masquer-documents"
+Repository = "https://github.com/igokmen0317/incognidoc"
 
 [tool.setuptools]
-packages = ["masquer_documents"]
+packages = ["incognidoc"]
 
 [tool.setuptools.package-data]
-masquer_documents = ["interface.html", "exemple.pdf"]
+incognidoc = ["interface.html", "exemple.pdf"]
 
 # Le modèle tourne sur le processeur : inutile de télécharger les bibliothèques CUDA.
 [tool.uv.sources]
