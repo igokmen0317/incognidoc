@@ -1,3 +1,4 @@
+# macOS est testé à part, dans tests-macos.yml.
 name: Tests
 on:
   push:
@@ -15,10 +16,6 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.14"]
-        include:
-          # Une seule version sur macOS : les machines GitHub y sont rares et la file d'attente longue.
-          - os: macos-latest
-            python: "3.12"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

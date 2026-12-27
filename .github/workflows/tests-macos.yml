@@ -1,0 +1,20 @@
+# À part : les machines macOS de GitHub manquent parfois, et l'attente ferait échouer tous les tests.
+# À lancer à la main dans l'onglet Actions ; tourne aussi chaque lundi.
+name: Tests macOS
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pymupdf==1.26.4 "huggingface_hub>=2.8,<3" pytest && pip install --no-deps .
+      - run: python -m pytest -q
+      - run: incognidoc --help
